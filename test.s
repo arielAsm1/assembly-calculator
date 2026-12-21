@@ -8,10 +8,14 @@ extern init_queue
 extern tokenizer
 extern build_expression_tree
 extern calculate
+extern itoa
 
 section .data
+    newline db 10, 0
+
 expression:
     db 20 dup(0)
+
 
 section .text
 _start:
@@ -52,5 +56,21 @@ _start:
     call calculate
     add esp, 4
 
-    mov eax, 1
+    push eax
+    call itoa
+    add esp, 4
+
+    mov ecx, eax
+
+    mov eax, 4
+    mov ebx, 1
+    mov edx, 10
     int 80h
+    
+    mov eax, 4
+    mov ebx, 1
+    mov ecx, newline
+    mov edx, 1
+    int 80h
+
+    jmp _start

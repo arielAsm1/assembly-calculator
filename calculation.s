@@ -1,8 +1,11 @@
 [BITS 32]
 
 global calculate
+global itoa
 
 extern is_digit
+extern malloc
+
 
 section .text
 atoi:
@@ -54,6 +57,57 @@ atoi:
 
         pop ebp
         ret
+
+itoa:
+    push ebp
+    mov ebp, esp
+
+    push ebx
+    push ecx
+    push edx
+
+    mov eax, [ebp + 8]
+    mov ebx, 10
+    mov ecx, 0
+
+    .loop:
+        inc ecx
+        mov edx, 0
+        div ebx
+        push edx
+
+        cmp eax, 0
+        jne .loop
+
+    push 32
+    call malloc
+    add esp, 4
+
+    mov edx, 0
+
+    .string_build:
+        cmp  edx, ecx
+        je .done
+
+        pop ebx
+        add ebx, '0'
+        mov [eax + edx], bl
+
+        inc edx
+
+        jmp .string_build
+
+        mov BYTE [eax + ecx], 0
+
+    .done:
+        pop edx
+        pop ecx
+        pop ebx
+
+        pop ebp
+        ret
+
+
 
 
 calculate:
